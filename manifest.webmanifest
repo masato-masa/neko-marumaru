@@ -1,0 +1,35 @@
+{
+  "name": "ねこのまるまる",
+  "short_name": "まるまる",
+  "start_url": "/neko-marumaru/",
+  "scope": "/neko-marumaru/",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#f6f5ef",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/neko-marumaru/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/neko-marumaru/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/neko-marumaru/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/neko-marumaru/",
+  "description": "くろだまで曲がり、しろだまはまっすぐ。ねこの道を 1 本の輪にするパズル。全 40 面。",
+  "lang": "ja",
+  "categories": [
+    "games",
+    "puzzle"
+  ]
+}
