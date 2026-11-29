@@ -1,0 +1,91 @@
+/* ホームとステージ選択 */
+.home-screen {
+  text-align: center;
+}
+.home-title {
+  margin-bottom: 6px;
+  font-size: 1.9rem;
+  letter-spacing: 0.05em;
+}
+.home-sub {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.home-hero {
+  margin: 0 auto 14px;
+  width: min(64vw, 250px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 10px rgb(75 68 112 / 0.22));
+}
+.hero-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (max-height: 600px) {
+  .home-hero {
+    width: min(44vw, 150px);
+    margin-bottom: 6px;
+  }
+  .home-sub {
+    margin-bottom: 8px;
+  }
+}
+
+/* ステージ選択: 1 ワールド 5 面を 1 行に */
+.level-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.level-card {
+  min-width: 0;
+  min-height: 0; /* 共通の 64px が 5 列だと 320px 幅で となりに かさなる */
+  padding: 0;
+  gap: 2px;
+}
+.level-num {
+  font-size: 1.25rem;
+}
+.level-stars {
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+.level-stars .star {
+  font-size: 0.7rem;
+}
+.world-head {
+  gap: 8px;
+}
+.world-name {
+  white-space: nowrap;
+}
+
+
+/* ホームの絵（窓の 外の ねこタワー。ゆらゆら） */
+.hero {
+  width: 100%;
+  height: 100%;
+}
+.hero-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-tw {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tw-bob 3.2s ease-in-out infinite;
+}
+@keyframes tw-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-tw {
+    animation: none !important;
+  }
+}
