@@ -32,10 +32,7 @@ const ends = (e) => {
 const centre = (i) => [geo.x + ((i % n) + 0.5) * t, geo.y + (Math.floor(i / n) + 0.5) * t];
 const mid = (e) => { const [a, c] = ends(e); const A = centre(a), C = centre(c); return [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2]; };
 const state = () => pg.evaluate(() => ({ on: [...document.querySelectorAll('[data-role=edge-on]')].map((e) => +e.dataset.e).sort((a, b) => a - b), x: [...document.querySelectorAll('[data-role=edge-x]')].map((e) => +e.dataset.e).sort((a, b) => a - b) }));
-const undo = async () => {
-  const u = await pg.evaluate(() => { const e = document.querySelector('.undo-btn'); const r = e.getBoundingClientRect(); return { dis: e.disabled, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  if (!u.dis) { await touch('touchStart', u.x, u.y); await touch('touchEnd'); await pg.waitForTimeout(8); }
-};
+const undo = async () => { await pg.evaluate(() => { const e = document.querySelector('.undo-btn'); if (!e.disabled) e.click(); }); };
 const gesture = async (pts, sigma, r) => {
   const rho = 0.8, k = Math.sqrt(1 - rho * rho);
   let zx = gauss(r) * sigma, zy = gauss(r) * sigma;

@@ -52,7 +52,7 @@ export const pieceSvg = (kind: string, cls = 'pc-art'): string => {
 /** あそびかた用: 4×4 の 小さな 例（くろ・しろ の 通りかた） */
 export function demoSvg(): string {
   const s = 30;
-  const o0 = 20;
+  const o0 = 30;
   const P = (r: number, c: number): [number, number] => [o0 + c * s, o0 + r * s];
   const path = [[0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [1, 1], [1, 0], [0, 0]];
   void path;
@@ -70,7 +70,7 @@ export function demoSvg(): string {
   put(2, 2, blackBody());
   put(1, 0, whiteBody());
   o = o.replace('viewBox', 'viewBox');
-  return `<svg viewBox="0 0 120 100" class="demo" aria-hidden="true"><g transform="translate(15 5)">${o}</g></svg>`;
+  return `<svg viewBox="0 0 120 120" class="demo" aria-hidden="true">${o}</svg>`;
 }
 
 /** アプリアイコン: 輪と だま */

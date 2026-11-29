@@ -15,10 +15,10 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 // タッチ: ?naive を付けると 最初の 素朴な 方式（測定の「前」）に なる。
 const NAIVE = new URLSearchParams(location.search).has('naive');
 const DRAG_PX = NAIVE ? 0 : 7; // これ以上 動いたら ドラッグ（それまでは 線を ひかない）
-const TAP_PX = NAIVE ? 7 : 22; // 線を ひかずに これ以内なら タップ（指の ぶれは ゆるす）
+const TAP_PX = NAIVE ? 7 : 26; // 線を ひかずに これ以内なら タップ（指の ぶれは ゆるす）
 const ZONE = NAIVE ? 0.5 : 0.4; // 点の まわり（マスの 辺の ZONE 倍）に 入ったら その 点に いる
-const EDGE_NEAR = NAIVE ? 0.5 : 0.36; // タップが 辺の まんなかから この 距離（マス単位）以内
-const EDGE_DEAD = NAIVE ? 0 : 0.07; // となりの 辺と ほぼ 同じ 距離の ときは えらばない
+const EDGE_NEAR = NAIVE ? 0.5 : 0.4; // タップが 辺の まんなかから この 距離（マス単位）以内
+const EDGE_DEAD = NAIVE ? 0 : 0.05; // となりの 辺と ほぼ 同じ 距離の ときは えらばない
 
 export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () => void {
   const def = getLevel(levelId);
@@ -330,13 +330,13 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     const r = board.getBoundingClientRect();
     return [ev.clientX - r.left, ev.clientY - r.top];
   };
-  const nodeAt = (x: number, y: number): number => {
+  const nodeAt = (x: number, y: number, zone = ZONE): number => {
     const c = Math.floor(x / t);
     const r = Math.floor(y / t);
     if (c < 0 || r < 0 || c >= n || r >= n) return -1;
     const dx = Math.abs(x - (c + 0.5) * t);
     const dy = Math.abs(y - (r + 0.5) * t);
-    return dx <= ZONE * t && dy <= ZONE * t ? r * n + c : -1;
+    return dx <= zone * t && dy <= zone * t ? r * n + c : -1;
   };
   const edgeBetween = (a: number, b: number): number => {
     for (let d = 0; d < 4; d++) if (g.nb[a * 4 + d] === b) return g.ed[a * 4 + d]!;
@@ -364,7 +364,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     if (cleared || down || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     ev.preventDefault();
     const [x, y] = local(ev);
-    down = { id: ev.pointerId, x0: x, y0: y, px: x, py: y, sx: x, sy: y, cnt: 1, far: 0, cur: nodeAt(x, y), mode: null, changed: false, snapped: false };
+    down = { id: ev.pointerId, x0: x, y0: y, px: x, py: y, sx: x, sy: y, cnt: 1, far: 0, cur: nodeAt(x, y, 0.5), mode: null, changed: false, snapped: false };
     try {
       board.setPointerCapture(ev.pointerId);
     } catch {
