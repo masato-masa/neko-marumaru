@@ -1,1 +1,0 @@
-{"id":"8-3","n":8,"t":39,"naive":true,"tap":{"5":{"N":300,"ok":228,"wrong":0,"none":72,"okPct":76,"wrongPct":0,"nonePct":24},"7":{"N":300,"ok":206,"wrong":5,"none":89,"okPct":68.7,"wrongPct":1.7,"nonePct":29.7}},"drag":{"5":{"N":300,"ok":300,"bad":0,"badPct":0},"7":{"N":300,"ok":289,"bad":11,"badPct":3.7}}}
