@@ -736,7 +736,7 @@ export function hintFor(P: Puz, st: Int8Array, sol: string, allow: number): Hint
   if (bad.length) {
     const ons = bad.filter((e) => st[e] === 1);
     const use = ons.length ? ons : bad;
-    return { kind: 'mistake', edges: use, text: ons.length ? 'この 道は ちがうみたい（赤い ところ）' : 'この ×は ちがうみたい。ここは 通るよ' };
+    return { kind: 'mistake', edges: use, text: ons.length ? `この ${ons.length} 本の 道は ちがうみたい（オレンジの ところ）。けすか、もどして みて` : 'この ×は ちがうみたい。ここは 通るよ（もういちど タップで なしに もどる）' };
   }
   const want: number[] = [];
   for (let e = 0; e < g.E; e++) if (sol[e] === '1' && st[e] !== 1) want.push(e);

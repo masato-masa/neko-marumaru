@@ -16,7 +16,7 @@ export const PLAN: Plan[] = [
   { sizes: [6, 6, 6, 7, 7], kinds: 'bw', need: { 0: R.KURO_PAIR }, dens: [0.4, 0.38, 0.36, 0.34, 0.32], minLoop: 0.55 },
   { sizes: [6, 7, 7, 7, 7], kinds: 'bw', need: { 0: R.SHIRO_TRIO }, dens: [0.4, 0.36, 0.34, 0.32, 0.3], minLoop: 0.55 },
   { sizes: [7, 7, 7, 7, 7], kinds: 'bw', need: { 0: R.LOOP }, dens: [0.34, 0.32, 0.3, 0.29, 0.28], minLoop: 0.55 },
-  { sizes: [7, 7, 8, 8, 8], kinds: 'bwx', newKind: 'x', need: { 0: R.ROCK }, dens: [0.34, 0.32, 0.3, 0.28, 0.26], minLoop: 0.45 },
+  { sizes: [7, 7, 8, 8, 8], kinds: 'bwx', newKind: 'x', need: { 0: R.ROCK }, dens: [0.26, 0.26, 0.3, 0.28, 0.26], minLoop: 0.45 },
   { sizes: [7, 8, 8, 8, 8], kinds: 'bwxf', newKind: 'f', need: { 0: R.FISH }, dens: [0.32, 0.3, 0.28, 0.26, 0.24], minLoop: 0.45 },
   { sizes: [8, 8, 8, 8, 8], kinds: 'bwxfm', newKind: 'm', need: { 0: R.MAGARI, 3: R.TRY, 4: R.TRY }, dens: [0.3, 0.28, 0.26, 0.24, 0.22], minLoop: 0.45, tryLevels: [3, 4] },
 ];

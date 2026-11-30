@@ -13,7 +13,7 @@ const pg = await ctx.newPage();
 const errors = [];
 pg.on('pageerror', (e) => errors.push(String(e)));
 await pg.goto(`${url}/?mute#/`);
-await pg.evaluate(() => { const d = {}; for (let w = 1; w <= 8; w++) for (let l = 1; l <= 5; l++) d[`${w}-${l}`] = { stars: 1 }; localStorage.setItem('marumaru:v1', JSON.stringify(d)); localStorage.removeItem('marumaru:save:v1'); });
+await pg.evaluate(() => { const d = {}; for (let w = 1; w <= 8; w++) for (let l = 1; l <= 5; l++) d[`${w}-${l}`] = { stars: 1 }; localStorage.setItem('marumaru:v1', JSON.stringify(d)); localStorage.removeItem('marumaru:save:v2'); });
 let pass = 0;
 for (const id of ids) {
   const l = levels[id];

@@ -4,8 +4,8 @@ import { ALL_LEVELS } from '../levels.ts';
 // 他のゲームと被らない接頭辞（marumaru:）。クリア・★は面の番号（1-1〜8-5）に付く。
 // 途中のようす（KEY_SAVE）は 辺の状態（辺ごとに 1 文字: 0 なし / 1 道 / 2 ×）と 使ったヒントの数。面を作り直したら v を上げて捨てる。
 const KEY = 'marumaru:v1';
-const KEY_SAVE = 'marumaru:save:v1';
-const KEY_SAVE_OLD: string[] = [];
+const KEY_SAVE = 'marumaru:save:v2'; // 2026-11-30: 6-1〜6-5 を 作り直した（★は 引き継ぐ。途中のようすだけ 捨てる）
+const KEY_SAVE_OLD: string[] = ['marumaru:save:v1'];
 export const starsOf = (hints: number): 1 | 2 | 3 => (hints === 0 ? 3 : hints <= 2 ? 2 : 1);
 type Rec = { stars: 1 | 2 | 3 };
 /** 途中のようす。s = 辺の状態、h = ここまでに 見たヒントの数 */

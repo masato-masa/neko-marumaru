@@ -4,22 +4,15 @@ import { LINE, pieceSvg } from '../art.ts';
 import { iconBack, iconGear, iconHelp, iconHint, iconReset, iconUndo } from '../icons.ts';
 import { openHelpSheet, openSettingsSheet } from '../sheets.ts';
 import { sfx } from '../sfx.ts';
+import { Stroke, type Env } from '../touch.ts';
 import type { Deps } from '../types.ts';
 
 const stars = (n: number): string => [0, 1, 2].map((i) => `<span class="star${i < n ? ' on' : ''}">★</span>`).join('');
 const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const MAX_T = 64; // 1 マスの最大（px）
+const MAX_T = 84; // 1 マスの最大（px）
 const MIN_T = 26;
 const SVGNS = 'http://www.w3.org/2000/svg';
-// タッチ: ?naive を付けると 最初の 素朴な 方式（測定の「前」）に なる。
-const NAIVE = new URLSearchParams(location.search).has('naive');
-const DRAG_PX = NAIVE ? 0 : 7; // これ以上 動いたら ドラッグ（それまでは 線を ひかない）
-const TAP_PX = NAIVE ? 7 : 26; // 線を ひかずに これ以内なら タップ（指の ぶれは ゆるす）
-const ZONE = NAIVE ? 0.5 : 0.4; // 点の まわり（マスの 辺の ZONE 倍）に 入ったら その 点に いる
-const EDGE_NEAR = NAIVE ? 0.5 : 0.4; // タップが 辺の まんなかから この 距離（マス単位）以内
-const EDGE_DEAD = NAIVE ? 0 : 0.05; // となりの 辺と ほぼ 同じ 距離の ときは えらばない
-
 export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () => void {
   const def = getLevel(levelId);
   if (!def) {
@@ -44,6 +37,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   let disposed = false;
   let hintsUsed = 0;
   let curHint: Hint | null = null;
+  let hintStage = 1; // 1 = どの あたりか だけ、2 = 答えの 辺まで
   let hintTimer = 0;
   let noteTimer = 0;
   let overlayTimer = 0;
@@ -79,8 +73,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
           <span class="stat"><span class="stat-label">${n}×${n}</span><span class="stat-num world-n">${WORLD_TEXT[wi]!.name}</span></span>
         </div>
       </header>
-      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。線を なぞって ひく。辺を タップで 線・×・なし"></svg></div></div>
-      <p class="msg" aria-live="polite"></p>
+      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。線を なぞって ひく。辺を タップで 線・×・なし"></svg></div><p class="msg" aria-live="polite"></p></div>
       <p class="sr-only" aria-live="polite"></p>
       <footer class="footer tools">
         <button class="tool undo-btn" type="button" aria-label="ひとつもどす" disabled>${iconUndo()}</button>
@@ -188,6 +181,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       return;
     }
     for (const c of h.cells) mk('circle', { cx: cx(c), cy: cy(c), r: t * 0.47, fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-dasharray': '6 5', class: 'hint-ring', 'data-role': 'hint-why', 'data-cell': c }, gHint);
+    if (hintStage < 2) return;
     for (const m of h.edges) {
       const a = g.a[m.e]!;
       const b = g.b[m.e]!;
@@ -202,7 +196,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   };
   const layout = (): void => {
     const w = wrap.clientWidth;
-    const h = wrap.clientHeight;
+    const h = wrap.clientHeight - msgEl.offsetHeight - 8;
     t = Math.max(MIN_T, Math.min(MAX_T, Math.floor(Math.min(w, h) / n)));
     const size = n * t;
     stage.style.width = `${size}px`;
@@ -306,129 +300,62 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     } else if (msgEl.classList.contains('note')) setMsg(baseMsg());
   };
 
-  // ---- ポインタ ----
-  // なぞる: 指が 点（マスの 中心）の まわりに 入る たびに、前の 点と つながって いれば 線を ひく（消す）。
-  //   イベントは とびとびに 来るので、前の 位置から 今の 位置まで 細かく 補間して 間の 点も 拾う。
-  // タップ: 動きが TAP_PX 以内で 線を ひいて いなければ、触って いる あいだの 重心に 一番 近い 辺を 切りかえる（線 → × → なし）。
-  interface Touch {
-    id: number;
-    x0: number;
-    y0: number;
-    px: number;
-    py: number;
-    sx: number;
-    sy: number;
-    cnt: number;
-    far: number;
-    cur: number;
-    mode: 'draw' | 'erase' | null;
-    changed: boolean;
-    snapped: boolean;
-  }
-  let down: Touch | null = null;
+  // ---- ポインタ ----（判定は ui/touch.ts。測定は scripts/touch-sim.ts）
+  let stroke: Stroke | null = null;
+  let downId = -1;
+  let snapped = false;
+  const env: Env = {
+    t: 40,
+    n,
+    edgeBetween: (a, b) => {
+      for (let d = 0; d < 4; d++) if (g.nb[a * 4 + d] === b) return g.ed[a * 4 + d]!;
+      return -1;
+    },
+    get: (e) => st[e]!,
+    set: (e, v) => {
+      if (cleared) return;
+      if (!snapped) {
+        if (curHint) clearHint();
+        snap();
+        snapped = true;
+      }
+      st[e] = v;
+      afterEdit(v ? 'line' : 'erase');
+    },
+  };
   const local = (ev: PointerEvent): [number, number] => {
     const r = board.getBoundingClientRect();
     return [ev.clientX - r.left, ev.clientY - r.top];
   };
-  const nodeAt = (x: number, y: number, zone = ZONE): number => {
-    const c = Math.floor(x / t);
-    const r = Math.floor(y / t);
-    if (c < 0 || r < 0 || c >= n || r >= n) return -1;
-    const dx = Math.abs(x - (c + 0.5) * t);
-    const dy = Math.abs(y - (r + 0.5) * t);
-    return dx <= zone * t && dy <= zone * t ? r * n + c : -1;
-  };
-  const edgeBetween = (a: number, b: number): number => {
-    for (let d = 0; d < 4; d++) if (g.nb[a * 4 + d] === b) return g.ed[a * 4 + d]!;
-    return -1;
-  };
-  const dragTo = (d: Touch, x: number, y: number): void => {
-    const node = nodeAt(x, y);
-    if (node < 0 || node === d.cur) return;
-    const e = d.cur >= 0 ? edgeBetween(d.cur, node) : -1;
-    d.cur = node;
-    if (e < 0) return;
-    if (d.mode === null) d.mode = st[e] === 1 ? 'erase' : 'draw';
-    const want = d.mode === 'draw' ? 1 : 0;
-    if (st[e] === want) return;
-    if (!d.snapped) {
-      if (curHint) clearHint();
-      snap();
-      d.snapped = true;
-    }
-    st[e] = want;
-    d.changed = true;
-    afterEdit(want ? 'line' : 'erase');
-  };
   const onDown = (ev: PointerEvent): void => {
-    if (cleared || down || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    if (cleared || stroke || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
     ev.preventDefault();
+    env.t = t;
     const [x, y] = local(ev);
-    down = { id: ev.pointerId, x0: x, y0: y, px: x, py: y, sx: x, sy: y, cnt: 1, far: 0, cur: nodeAt(x, y, 0.5), mode: null, changed: false, snapped: false };
+    stroke = new Stroke(env, x, y);
+    downId = ev.pointerId;
+    snapped = false;
     try {
       board.setPointerCapture(ev.pointerId);
     } catch {
       /* 無視 */
     }
   };
-  const sample = (d: Touch, x: number, y: number): void => {
-    d.sx += x;
-    d.sy += y;
-    d.cnt++;
-    d.far = Math.max(d.far, Math.hypot(x - d.x0, y - d.y0));
-    if (d.far > DRAG_PX && !cleared) {
-      const dist = Math.hypot(x - d.px, y - d.py);
-      const steps = Math.max(1, Math.ceil(dist / (t * 0.2)));
-      for (let k = 1; k <= steps; k++) dragTo(d, d.px + ((x - d.px) * k) / steps, d.py + ((y - d.py) * k) / steps);
-    }
-    d.px = x;
-    d.py = y;
-  };
   const onMove = (ev: PointerEvent): void => {
-    const d = down;
-    if (!d || ev.pointerId !== d.id) return;
+    const d = stroke;
+    if (!d || ev.pointerId !== downId || cleared) return;
     const evs = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : [];
     for (const e2 of evs.length ? evs : [ev]) {
       const [x, y] = local(e2);
-      sample(d, x, y);
+      d.move(x, y);
     }
   };
-  /** 点(u,v)（マス単位、点が 整数）に いちばん 近い 辺。なければ -1 */
-  const edgeAtTap = (x: number, y: number): number => {
-    const u = x / t - 0.5;
-    const v = y / t - 0.5;
-    const cand: { e: number; dist: number }[] = [];
-    const push = (a: number, b: number, mx: number, my: number): void => {
-      if (a < 0 || b < 0) return;
-      const e = edgeBetween(a, b);
-      if (e >= 0) cand.push({ e, dist: Math.hypot(u - mx, v - my) });
-    };
-    // 横の 辺（まんなか = (c+0.5, r)）と たての 辺（(c, r+0.5)）の うち、まわりの 数本
-    const c0 = Math.floor(u);
-    const r0 = Math.floor(v);
-    for (let dr = -1; dr <= 2; dr++)
-      for (let dc = -1; dc <= 2; dc++) {
-        const r = r0 + dr;
-        const c = c0 + dc;
-        if (r < 0 || c < 0 || r >= n || c >= n) continue;
-        if (c + 1 < n) push(r * n + c, r * n + c + 1, c + 0.5, r);
-        if (r + 1 < n) push(r * n + c, (r + 1) * n + c, c, r + 0.5);
-      }
-    cand.sort((a, b) => a.dist - b.dist);
-    const best = cand[0];
-    if (!best || best.dist > EDGE_NEAR) return -1;
-    if (cand[1] && cand[1].dist - best.dist < EDGE_DEAD) return -1;
-    return best.e;
-  };
   const onUp = (ev: PointerEvent): void => {
-    const d = down;
-    if (!d || ev.pointerId !== d.id) return;
-    down = null;
+    const d = stroke;
+    if (!d || ev.pointerId !== downId) return;
+    stroke = null;
     const [x, y] = local(ev);
-    sample(d, x, y);
-    if (d.changed) return;
-    if (d.far > TAP_PX || cleared) return;
-    const e = NAIVE ? edgeAtTap(x, y) : edgeAtTap(d.sx / d.cnt, d.sy / d.cnt);
+    const e = cleared ? -1 : d.up(x, y);
     if (e < 0) return;
     if (curHint) clearHint();
     snap();
@@ -436,7 +363,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     afterEdit(st[e] === 1 ? 'line' : st[e] === 2 ? 'mark' : 'erase');
   };
   const onCancel = (ev: PointerEvent): void => {
-    if (down && ev.pointerId === down.id) down = null;
+    if (stroke && ev.pointerId === downId) stroke = null;
   };
 
   const restore = (s2: Uint8Array): void => {
@@ -467,22 +394,36 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     sfx.back();
     restore(new Uint8Array(g.E));
   };
+  const armHint = (): void => {
+    window.clearTimeout(hintTimer);
+    hintTimer = window.setTimeout(() => {
+      clearHint();
+      setMsg(baseMsg());
+    }, 12000);
+  };
+  // ヒントは 2 段。1 回目 = どの あたりを 見るか と 手筋の 名前、もう 1 回 おすと 答えの 辺。2 段目は ヒントの 数に 数えない。
   const doHint = (): void => {
     if (cleared) return;
+    if (curHint && curHint.kind === 'move' && hintStage === 1) {
+      hintStage = 2;
+      sfx.hint();
+      setMsg(`${curHint.name} ― ${curHint.text}`, true);
+      drawHint();
+      armHint();
+      return;
+    }
     clearHint();
     const h = hintFor(P, st, level.sol, allow);
     if (h.kind === 'done') return;
     sfx.hint();
     hintsUsed++;
     curHint = h;
-    if (h.kind === 'move') setMsg(`${h.name} ― ${h.text}`, true);
+    hintStage = h.kind === 'move' && h.rule >= 0 ? 1 : 2;
+    if (h.kind === 'move') setMsg(hintStage === 1 ? `手筋「${h.name}」が 使える ところが あるよ（だいだいの わ）。もう 一度 おすと 答え` : `${h.name} ― ${h.text}`, true);
     else setMsg(h.text, true);
     drawHint();
     persist();
-    hintTimer = window.setTimeout(() => {
-      clearHint();
-      setMsg(baseMsg());
-    }, 12000);
+    armHint();
   };
 
   // もどすを おしつづけると 連続で もどる

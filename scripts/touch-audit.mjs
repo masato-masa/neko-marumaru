@@ -15,7 +15,7 @@ const b = await launch();
 const ctx = await b.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const pg = await ctx.newPage();
 await pg.goto(`${url}/?${q}#/`);
-await pg.evaluate(() => { const d = {}; for (let w = 1; w <= 8; w++) for (let l = 1; l <= 5; l++) d[`${w}-${l}`] = { stars: 1 }; localStorage.setItem('marumaru:v1', JSON.stringify(d)); localStorage.removeItem('marumaru:save:v1'); });
+await pg.evaluate(() => { const d = {}; for (let w = 1; w <= 8; w++) for (let l = 1; l <= 5; l++) d[`${w}-${l}`] = { stars: 1 }; localStorage.setItem('marumaru:v1', JSON.stringify(d)); localStorage.removeItem('marumaru:save:v2'); });
 await pg.goto(`${url}/?${q}#/play/${id}`);
 await pg.reload();
 await pg.waitForSelector('.board');
