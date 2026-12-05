@@ -370,19 +370,19 @@ export interface RuleMeta {
   w: number; // 難しさの 重み
 }
 export const RULES: RuleMeta[] = [
-  { id: R.DEG, name: 'みちは 2 ほん', text: '通る マスは 道が ちょうど 2 本。2 本そろったら 他は 通らない / 行きどまりは だめ', world: 0, w: 0.3 },
-  { id: R.ROCK, name: 'いわは 通れない', text: 'いわの マスには 道が ない', world: 5, w: 0.2 },
-  { id: R.KURO, name: 'くろだまは まがる', text: 'くろだまは そこで 曲がり、どちらへも 2 マス まっすぐ すすむ', world: 0, w: 1 },
-  { id: R.KURO_WALL, name: 'かべぎわの くろだま', text: 'くろだまの 先が すぐ 盤の はしだと、その向きへは 2 マス すすめない → 反対へ', world: 1, w: 1.2 },
-  { id: R.SHIRO, name: 'しろだまは まっすぐ', text: 'しろだまは まっすぐ 通る。ななめには 曲がらない', world: 0, w: 1 },
-  { id: R.SHIRO_WALL, name: 'かべぎわの しろだま', text: '盤の はしの しろだまは、はしに そって まっすぐ 通る', world: 1, w: 1.2 },
-  { id: R.FISH, name: 'さかなは 通る', text: 'さかなの マスは かならず 通る。行ける 道が 2 本なら 両方 通る', world: 6, w: 1 },
-  { id: R.MAGARI, name: 'まがりマス', text: 'この マスでは かならず 曲がる（先の 長さは 自由）', world: 7, w: 1 },
-  { id: R.KURO_PAIR, name: 'くろだま ふたつ', text: 'くろだまが となりあうと、その あいだは 通らない（2 マス まっすぐ に ならない）', world: 2, w: 2 },
-  { id: R.SHIRO_TRIO, name: 'しろだま みっつ', text: 'しろだまが 3 つ 一列だと、まんなかは その列を 通れない → たてに 通る', world: 3, w: 2 },
-  { id: R.SHIRO_TURN, name: 'しろだまの 先', text: 'しろだまは まっすぐ。両がわの 先が どちらも まっすぐは だめ。片がわが まっすぐなら 反対は 先で 曲がる', world: 3, w: 2.5 },
-  { id: R.LOOP, name: 'ちいさな わは だめ', text: '道の りょうはしが くっつくと 輪が とじる。他に まだ 通る ところが あれば とじては いけない', world: 4, w: 3 },
-  { id: R.TRY, name: 'ためしてみる', text: 'ここを 通る（通らない）と 仮定して 進めると、ルールに 合わなくなる → 反対が 正しい', world: 7, w: 8 },
+  { id: R.DEG, name: '道は 2 ほん', text: '通るマスは道がちょうど 2 本。2 本揃ったら他は通らない / 行きどまりはだめ', world: 0, w: 0.3 },
+  { id: R.ROCK, name: '岩は通れない', text: '岩のマスには道がない', world: 5, w: 0.2 },
+  { id: R.KURO, name: 'くろだまは曲がる', text: 'くろだまはそこで曲がり、どちらへも 2 マスまっすぐ進む', world: 0, w: 1 },
+  { id: R.KURO_WALL, name: '壁際のくろだま', text: 'くろだまの先がすぐ盤のはしだと、その向きへは 2 マスすすめない → 反対へ', world: 1, w: 1.2 },
+  { id: R.SHIRO, name: 'しろだまはまっすぐ', text: 'しろだまはまっすぐ通る。斜めには曲がらない', world: 0, w: 1 },
+  { id: R.SHIRO_WALL, name: '壁際のしろだま', text: '盤のはしのしろだまは、はしにそってまっすぐ通る', world: 1, w: 1.2 },
+  { id: R.FISH, name: '魚は通る', text: '魚のマスは必ず通る。行ける道が 2 本なら両方通る', world: 6, w: 1 },
+  { id: R.MAGARI, name: 'まがりマス', text: 'このマスでは必ず曲がる（先の長さは自由）', world: 7, w: 1 },
+  { id: R.KURO_PAIR, name: 'くろだま二つ', text: 'くろだまが隣り合うと、そのあいだは通らない（2 マスまっすぐにならない）', world: 2, w: 2 },
+  { id: R.SHIRO_TRIO, name: 'しろだま三つ', text: 'しろだまが 3 つ一列だと、真ん中はその列を通れない → 縦に通る', world: 3, w: 2 },
+  { id: R.SHIRO_TURN, name: 'しろだまの先', text: 'しろだまはまっすぐ。両がわの先がどちらもまっすぐはだめ。片がわがまっすぐなら反対は先で曲がる', world: 3, w: 2.5 },
+  { id: R.LOOP, name: '小さなわはだめ', text: '道の両端がくっつくと輪が閉じる。他にまだ通るところがあればとじてはいけない', world: 4, w: 3 },
+  { id: R.TRY, name: 'ためしてみる', text: 'ここを通る（通らない）と仮定して進めると、ルールに合わなくなる → 反対が正しい', world: 7, w: 8 },
 ];
 export const RULE_BY_ID: Record<number, RuleMeta> = Object.fromEntries(RULES.map((r) => [r.id, r]));
 export const ORDER: number[] = [R.DEG, R.ROCK, R.KURO_WALL, R.KURO, R.SHIRO_WALL, R.SHIRO, R.FISH, R.MAGARI, R.KURO_PAIR, R.SHIRO_TRIO, R.SHIRO_TURN, R.LOOP, R.TRY];
@@ -736,7 +736,7 @@ export function hintFor(P: Puz, st: Int8Array, sol: string, allow: number): Hint
   if (bad.length) {
     const ons = bad.filter((e) => st[e] === 1);
     const use = ons.length ? ons : bad;
-    return { kind: 'mistake', edges: use, text: ons.length ? `この ${ons.length} 本の 道は ちがうみたい（オレンジの ところ）。けすか、もどして みて` : 'この ×は ちがうみたい。ここは 通るよ（もういちど タップで なしに もどる）' };
+    return { kind: 'mistake', edges: use, text: ons.length ? `この ${ons.length} 本の道は違うみたい（オレンジのところ）。消すか、戻して見て` : 'この ×は違うみたい。ここは通るよ（もう一度タップでなしに戻る）' };
   }
   const want: number[] = [];
   for (let e = 0; e < g.E; e++) if (sol[e] === '1' && st[e] !== 1) want.push(e);
@@ -769,7 +769,7 @@ export function hintFor(P: Puz, st: Int8Array, sol: string, allow: number): Hint
   }
   // 手筋で 進めない とき（ふつうは 起きない）: 正解の 辺を 1 本 教える
   const e = want[0]!;
-  return { kind: 'move', rule: -1, name: 'ここは 通る', text: 'この 辺は 輪の 一部', edges: [{ e, v: 1 }], cells: [g.a[e]!, g.b[e]!] };
+  return { kind: 'move', rule: -1, name: 'ここは通る', text: 'この辺は輪の一部', edges: [{ e, v: 1 }], cells: [g.a[e]!, g.b[e]!] };
 }
 
 // ---------------------------------------------------------------- でたらめ成功率
@@ -806,14 +806,14 @@ export interface WorldText {
   kinds: string; // 出てくる しるし
 }
 export const WORLD_TEXT: WorldText[] = [
-  { name: 'たまの みち', teach: 'ぐるっと 1 周の 輪を ひこう。くろだまは そこで 曲がり、しろだまは まっすぐ 通る', kinds: 'bw' },
-  { name: 'かべぎわ', teach: '盤の はしの たまは、行ける 向きが かぎられるよ', kinds: 'bw' },
-  { name: 'くろの ならび', teach: 'くろだまが となりあったら どうなる？', kinds: 'bw' },
-  { name: 'しろの ならび', teach: 'しろだまが ならんだら 先の ようすを 見よう', kinds: 'bw' },
-  { name: 'ひとつの わ', teach: '輪が 小さく 閉じてしまうと だめ。道は ぜんぶ 1 本に つながる', kinds: 'bw' },
-  { name: 'いわの みち', teach: 'いわは 通れない。まわりの 道を 考えよう', kinds: 'bwx' },
-  { name: 'さかなの みち', teach: 'さかなの マスは かならず 通る', kinds: 'bwxf' },
-  { name: 'まがりかど', teach: 'まがりマスは かならず 曲がる。むずかしい ときは「ためしてみる」', kinds: 'bwxfm' },
+  { name: 'たまの道', teach: 'ぐるっと 1 周の輪をひこう。くろだまはそこで曲がり、しろだまはまっすぐ通る', kinds: 'bw' },
+  { name: '壁際', teach: '盤のはしのたまは、行ける向きが限られるよ', kinds: 'bw' },
+  { name: 'くろの並び', teach: 'くろだまが隣あったらどうなる？', kinds: 'bw' },
+  { name: 'しろの並び', teach: 'しろだまが並んだら先のようすを見よう', kinds: 'bw' },
+  { name: '一つのわ', teach: '輪が小さく閉じてしまうとだめ。道は全部 1 本につながる', kinds: 'bw' },
+  { name: '岩の道', teach: '岩は通れない。周りの道を考えよう', kinds: 'bwx' },
+  { name: '魚の道', teach: '魚のマスは必ず通る', kinds: 'bwxf' },
+  { name: 'まがりかど', teach: 'まがりマスは必ず曲がる。難しいときは「ためしてみる」', kinds: 'bwxfm' },
 ];
 export const WORLD_NAMES = WORLD_TEXT.map((w) => w.name);
 

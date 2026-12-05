@@ -95,5 +95,5 @@ export function heroHtml(): string {
   put(150, 70, whiteBody(), 1);
   put(230, 150, whiteBody(), 2);
   put(150, 230, blackBody(), 3);
-  return `<div class="hero" role="img" aria-label="だまを 通る 輪の 絵"><svg class="hero-svg" viewBox="0 0 300 300">${o}</svg></div>`;
+  return `<div class="hero" role="img" aria-label="だまを通る輪の絵"><svg class="hero-svg" viewBox="0 0 300 300">${o}</svg></div>`;
 }
