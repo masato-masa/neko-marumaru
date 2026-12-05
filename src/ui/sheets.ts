@@ -26,20 +26,8 @@ function openSheet(body: string, wire?: (root: HTMLElement, close: () => void) =
 export function openHelpSheet(): void {
   const cell = (svg: string, name: string, how: string): string => `<div class="lg-cell"><span class="lg-pic">${svg}</span><span class="lg-name">${name}</span><span class="lg-how">${how}</span></div>`;
   openSheet(
-    `<h2 class="sheet-title">遊びかた</h2>
-     <ul class="help-list">
-       <li>マスを つないで、ぜんぶの たまを 通る <b>1 本の 輪</b>を ひく。</li>
-       <li><b>くろ</b> = そこで 曲がる（先は 2 マス まっすぐ）。<b>しろ</b> = まっすぐ 通る（手前か 先で 曲がる）。</li>
-       <li>指で <b>なぞって</b> 線を ひく。線の 上を なぞると 消える。<b>辺を タップ</b>で 線 → × → なし。</li>
-     </ul>
-     ${demoSvg()}
-     <div class="lg-grid">
-       ${cell(pieceSvg('b', 'lg-svg'), 'くろ', 'かならず 曲がる')}
-       ${cell(pieceSvg('w', 'lg-svg'), 'しろ', 'まっすぐ')}
-       ${cell(pieceSvg('x', 'lg-svg'), 'いわ', '通れない')}
-       ${cell(pieceSvg('f', 'lg-svg'), 'さかな', 'かならず 通る')}
-       ${cell(pieceSvg('m', 'lg-svg'), 'まがり', 'かならず 曲がる')}
-     </div>
+    `<h2 class="sheet-title">遊び方</h2>
+     <ul class="help-list" style="list-style:none;padding-left:0"><li>すべての珠を通る1本の輪を描きます。黒はそこで曲がり、白はまっすぐ通ります。</li></ul>
      <button class="sheet-btn sheet-close" type="button">とじる</button>`,
   );
 }
